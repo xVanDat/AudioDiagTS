@@ -16,13 +16,16 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Install build dependencies (xcodegen, ldid)
+      - name: Download prebuilt XcodeGen (no Homebrew needed)
         run: |
-          brew install xcodegen ldid
+          curl -fsSL https://github.com/yonaskolb/XcodeGen/releases/latest/download/xcodegen.zip -o /tmp/xcodegen.zip
+          unzip -q /tmp/xcodegen.zip -d /tmp/xcodegen_dist
+          chmod +x /tmp/xcodegen_dist/xcodegen/bin/xcodegen
+          /tmp/xcodegen_dist/xcodegen/bin/xcodegen --version
 
       - name: Generate Xcode project
         run: |
-          xcodegen generate
+          /tmp/xcodegen_dist/xcodegen/bin/xcodegen generate
 
       - name: Build iOS Release (.app)
         run: |
@@ -41,7 +44,9 @@ jobs:
         run: |
           mkdir -p Payload
           cp -R build/Build/Products/Release-iphoneos/AudioDiagTS.app Payload/
-          ldid -Sentitlements.plist Payload/AudioDiagTS.app/AudioDiagTS
+          codesign --force --sign - --entitlements entitlements.plist Payload/AudioDiagTS.app
+          echo "=== Verifying embedded TrollStore entitlements ==="
+          codesign -d --entitlements :- Payload/AudioDiagTS.app/AudioDiagTS
           zip -qr AudioDiagTS.tipa Payload
           cp AudioDiagTS.tipa AudioDiagTS.ipa
           ls -lh AudioDiagTS.tipa AudioDiagTS.ipa
