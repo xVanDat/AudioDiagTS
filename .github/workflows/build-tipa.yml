@@ -1,0 +1,56 @@
+name: Build TrollStore TIPA
+
+on:
+  push:
+    branches: [ main, master ]
+    tags: [ "v*" ]
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-15-intel
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install build dependencies (xcodegen, ldid)
+        run: |
+          brew install xcodegen ldid
+
+      - name: Generate Xcode project
+        run: |
+          xcodegen generate
+
+      - name: Build iOS Release (.app)
+        run: |
+          xcodebuild \
+            -project AudioDiagTS.xcodeproj \
+            -scheme AudioDiagTS \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGNING_ALLOWED=NO \
+            build
+
+      - name: Sign with TrollStore entitlements and package TIPA/IPA
+        run: |
+          mkdir -p Payload
+          cp -R build/Build/Products/Release-iphoneos/AudioDiagTS.app Payload/
+          ldid -Sentitlements.plist Payload/AudioDiagTS.app/AudioDiagTS
+          zip -qr AudioDiagTS.tipa Payload
+          cp AudioDiagTS.tipa AudioDiagTS.ipa
+          ls -lh AudioDiagTS.tipa AudioDiagTS.ipa
+
+      - name: Upload TIPA and IPA artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: AudioDiagTS-TrollStore
+          path: |
+            AudioDiagTS.tipa
+            AudioDiagTS.ipa
+          retention-days: 30
