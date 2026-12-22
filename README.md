@@ -1,5 +1,7 @@
 # AudioDiagTS
 
+> **Language / Ngôn ngữ:** **English** | [Tiếng Việt](README.vi.md)
+
 **iOS Audio & Sensor Hardware Diagnostic App for TrollStore (iPhone 6s – iPhone 8 Plus)**
 
 `AudioDiagTS` is a lightweight native SwiftUI/AVFoundation diagnostic utility designed for **TrollStore** (iOS 14.0 – 17.0) and built automatically via **GitHub Actions** (`macos-15-intel`). It detects the exact iPhone model (focusing on **iPhone 6s through iPhone 8 Plus**), maps its audio hardware architecture (1-speaker Mono vs. 2-speaker Stereo, 3 microphones, 3.5mm jack vs. Lightning, Audio Codec & Speaker Amp layout), runs live `AVAudioSession` + `IOKit` probes, provides interactive speaker/microphone/sensor tests, and diagnoses likely hardware faults.
